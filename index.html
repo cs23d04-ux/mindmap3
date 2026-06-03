@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Математикийн багшийн бүтээлийн сан</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --bg:#f5f3ef;
+  --paper:#faf9f7;
+  --ink:#1a1a18;
+  --ink2:#4a4a45;
+  --ink3:#8a8a82;
+  --line:#d8d5ce;
+
+  --teal:#0f6e56;   --teal-l:#e1f5ee; --teal-m:#1D9E75;
+  --blue:#0c447c;   --blue-l:#e6f1fb; --blue-m:#378ADD;
+  --amber:#633806;  --amber-l:#faeeda; --amber-m:#BA7517;
+  --coral:#712b13;  --coral-l:#faece7; --coral-m:#D85A30;
+  --purple:#3c3489; --purple-l:#eeedfe; --purple-m:#7F77DD;
+  --pink:#72243e;   --pink-l:#fbeaf0;  --pink-m:#D4537E;
+  --green:#27500a;  --green-l:#eaf3de; --green-m:#639922;
+}
+
+body{
+  background:var(--bg);
+  font-family:'Plus Jakarta Sans',sans-serif;
+  color:var(--ink);
+  min-height:100vh;
+}
+
+/* ── top bar ── */
+header{
+  background:var(--paper);
+  border-bottom:1px solid var(--line);
+  padding:20px 40px;
+  display:flex; align-items:center; gap:16px;
+  position:sticky; top:0; z-index:100;
+}
+header h1{
+  font-family:'Noto Serif',serif;
+  font-size:18px; font-weight:600; letter-spacing:-0.3px;
+  color:var(--ink);
+}
+header .tag{
+  font-size:10px; letter-spacing:1.5px; text-transform:uppercase;
+  color:var(--teal); background:var(--teal-l);
+  border:1px solid rgba(15,110,86,0.2);
+  padding:3px 10px; border-radius:20px;
+}
+header .hint{
+  margin-left:auto; font-size:11px; color:var(--ink3);
+}
+
+/* ── main layout ── */
+main{
+  max-width:1200px; margin:0 auto;
+  padding:48px 32px 80px;
+}
+
+/* ── root center node ── */
+.root-node{
+  width:fit-content; margin:0 auto 56px;
+  background:var(--teal);
+  color:#fff;
+  border-radius:20px;
+  padding:20px 40px;
+  text-align:center;
+  position:relative;
+}
+.root-node .r-title{
+  font-family:'Noto Serif',serif;
+  font-size:20px; font-weight:600;
+}
+.root-node .r-sub{
+  font-size:11px; margin-top:4px; opacity:0.75; letter-spacing:0.3px;
+}
+/* vertical line from root */
+.root-node::after{
+  content:'';
+  position:absolute; bottom:-56px; left:50%;
+  transform:translateX(-50%);
+  width:1.5px; height:56px;
+  background:var(--teal-m);
+  opacity:0.4;
+}
+
+/* ── branch grid ── */
+.branches{
+  display:grid;
+  grid-template-columns:repeat(3,1fr) repeat(1,1.2fr) repeat(3,1fr);
+  gap:0;
+  position:relative;
+}
+
+/* horizontal connector bar */
+.branch-bar{
+  position:absolute;
+  top:0; left:calc(100%/14); right:calc(100%/14);
+  height:1.5px; background:var(--line);
+}
+
+/* ── each branch ── */
+.branch{
+  padding:0 12px;
+  display:flex; flex-direction:column; align-items:center;
+  position:relative;
+}
+/* vertical line from bar to card */
+.branch::before{
+  content:'';
+  width:1.5px; height:36px;
+  background:var(--line);
+  flex-shrink:0;
+}
+
+/* ── L1 card ── */
+.l1-card{
+  width:100%;
+  background:var(--paper);
+  border:1.5px solid var(--c-border);
+  border-radius:14px;
+  overflow:hidden;
+  cursor:pointer;
+  transition:box-shadow 0.2s, transform 0.2s;
+  position:relative;
+}
+.l1-card:hover{
+  box-shadow:0 6px 24px rgba(0,0,0,0.1);
+  transform:translateY(-2px);
+}
+.l1-card.open{
+  box-shadow:0 8px 32px rgba(0,0,0,0.12);
+}
+.l1-header{
+  background:var(--c-light);
+  padding:14px 16px;
+  display:flex; align-items:center; gap:10px;
+}
+.l1-icon{ font-size:18px; flex-shrink:0; }
+.l1-title{ font-size:12px; font-weight:600; color:var(--c-dark); line-height:1.3; }
+.l1-sub{ font-size:10px; color:var(--c-mid); margin-top:2px; }
+.l1-toggle{
+  margin-left:auto; flex-shrink:0;
+  width:20px; height:20px; border-radius:50%;
+  background:var(--c-border); opacity:0.4;
+  display:flex; align-items:center; justify-content:center;
+  font-size:10px; color:var(--c-dark);
+  transition:transform 0.3s, opacity 0.2s;
+}
+.l1-card.open .l1-toggle{ transform:rotate(45deg); opacity:0.7; }
+
+/* ── expandable content ── */
+.l1-body{
+  max-height:0; overflow:hidden;
+  transition:max-height 0.4s cubic-bezier(0.4,0,0.2,1);
+}
+.l1-card.open .l1-body{ max-height:600px; }
+
+/* ── L2 items ── */
+.l2-list{ padding:12px; display:flex; flex-direction:column; gap:8px; }
+
+.l2-item{
+  background:var(--bg);
+  border:1px solid var(--line);
+  border-left:3px solid var(--c-mid);
+  border-radius:8px;
+  padding:10px 12px;
+  cursor:pointer;
+  transition:background 0.15s;
+}
+.l2-item:hover{ background:var(--c-light); }
+.l2-item.open{ background:var(--c-light); }
+
+.l2-header-row{
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+}
+.l2-title{ font-size:11px; font-weight:600; color:var(--ink); }
+.l2-sub{ font-size:10px; color:var(--ink3); margin-top:2px; }
+.l2-arrow{
+  font-size:10px; color:var(--ink3);
+  transition:transform 0.25s;
+  flex-shrink:0;
+}
+.l2-item.open .l2-arrow{ transform:rotate(90deg); }
+
+/* ── L3 leaves ── */
+.l3-list{
+  margin-top:8px; padding-top:8px;
+  border-top:1px solid var(--line);
+  display:none; flex-direction:column; gap:4px;
+}
+.l2-item.open .l3-list{ display:flex; }
+
+.l3-leaf{
+  display:flex; align-items:center; gap:6px;
+  font-size:10px; color:var(--ink2); padding:3px 0;
+}
+.l3-leaf::before{
+  content:'';
+  width:4px; height:4px; border-radius:50%;
+  background:var(--c-mid); flex-shrink:0;
+  opacity:0.6;
+}
+
+/* ── color themes (set via inline style on .branch) ── */
+.c-teal{--c-dark:var(--teal);--c-mid:var(--teal-m);--c-light:var(--teal-l);--c-border:rgba(15,110,86,0.25)}
+.c-blue{--c-dark:var(--blue);--c-mid:var(--blue-m);--c-light:var(--blue-l);--c-border:rgba(12,68,124,0.25)}
+.c-amber{--c-dark:var(--amber);--c-mid:var(--amber-m);--c-light:var(--amber-l);--c-border:rgba(99,56,6,0.25)}
+.c-coral{--c-dark:var(--coral);--c-mid:var(--coral-m);--c-light:var(--coral-l);--c-border:rgba(113,43,19,0.25)}
+.c-purple{--c-dark:var(--purple);--c-mid:var(--purple-m);--c-light:var(--purple-l);--c-border:rgba(60,52,137,0.25)}
+.c-pink{--c-dark:var(--pink);--c-mid:var(--pink-m);--c-light:var(--pink-l);--c-border:rgba(114,36,62,0.25)}
+.c-green{--c-dark:var(--green);--c-mid:var(--green-m);--c-light:var(--green-l);--c-border:rgba(39,80,10,0.25)}
+
+/* ── bottom note ── */
+.bottom-note{
+  margin-top:56px; text-align:center;
+  font-size:11px; color:var(--ink3); letter-spacing:0.3px;
+}
+
+/* animations */
+.branch{ opacity:0; transform:translateY(12px); animation:rise 0.4s forwards; }
+@keyframes rise{ to{ opacity:1; transform:translateY(0); } }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Математикийн багшийн бүтээлийн сан</h1>
+  <span class="tag">Оюуны зураглал</span>
+  <span class="hint">Хавтас дарж дэлгэрэнгүйг харна уу</span>
+</header>
+
+<main>
+  <div class="root-node">
+    <div class="r-title">📁 Бүтээлийн сан</div>
+    <div class="r-sub">Google Drive · Математикийн багш · 2025–2026</div>
+  </div>
+
+  <div class="branches">
+    <div class="branch-bar"></div>
+
+    <!-- 1. Анги удирдлага -->
+    <div class="branch c-teal" style="animation-delay:0.05s">
+      <div class="l1-card" onclick="toggle(this)">
+        <div class="l1-header">
+          <span class="l1-icon">🏫</span>
+          <div>
+            <div class="l1-title">Анги удирдлага</div>
+            <div class="l1-sub">Ангийн бүх бичиг баримт</div>
+          </div>
+          <div class="l1-toggle">+</div>
+        </div>
+        <div class="l1-body">
+          <div class="l2-list">
+            <div class="l2-item" onclick="toggleL2(event,this)">
+              <div class="l2-header-row">
+                <div>
+                  <div class="l2-title">Сурагчдын мэдээлэл</div>
+                  <div class="l2-sub">Нэрс, хаяг, эцэг эх</div>
+                </div>
+                <span class="l2-arrow">›</span>
+              </div>
+              <div class="l3-list">
+                <div class="l3-leaf">Нэрсийн жагсаалт (.xlsx)</div>
+                <div class="l3-leaf">Хувийн мэдээлэл</div>
+                <div class="l3-leaf">Эрүүл мэнд, онцлог</div>
+                <div class="l3-leaf">Эцэг эхийн холбоо барих</div>
+              </div>
+            </div>
+            <div class="l2-item" onclick="toggleL2(event,this)">
+              <div class="l2-header-row">
+                <div>
+                  <div class="l2-title">Ирц & Дүн</div>
+                  <div class="l2-sub">Бүртгэл, хяналт</div>
+                </div>
+                <span class="l2-arrow">›</span>
+              </div>
+              <div class="l3-list">
+                <div class="l3-leaf">Ирцийн бүртгэл</div>
+                <div class="l3-leaf">Улирлын дүн</div>
+                <div class="l3-leaf">Зан байдал, идэвх</div>
+                <div class="l3-leaf">Шагнал, ял бүртгэл</div>
+              </div>
+            </div>
+            <div class="l2-item" onclick="toggleL2(event,this)">
+              <div class="l2-header-row">
+                <div>
+                  <div class="l2-title">Эцэг эхтэй харилцаа</div>
+                  <div class="l2-sub">Уулзалт, мэдэгдэл</div>
+                </div>
+                <span class="l2-arrow">›</span>
+              </div>
+              <div class="l3-list">
+                <div class="l3-leaf">Уулзалтын урилга</div>
+                <div class="l3-leaf">Мэдэгдлийн загвар</div>
+                <div class="l3-leaf">Холбоо барих жагсаалт</div>
+                <div class="l3-leaf">Гэрийн даалгаварын мэдэгдэл</div>
+              </div>
+            </div>
+            <div class="l2-item" onclick="toggleL2(event,this)">
+              <div class="l2-header-row">
+                <div>
+                  <div class="l2-title">Ангийн дотоод баримт</div>
+                  <div class="l2-sub">Дүрэм, схем</div>
+                </div>
+                <span class="l2-arrow">›</span>
+              </div>
+              <div class="l3-list">
+                <div class="l3-leaf">Ангийн дотоод дүрэм</div>
+                <div class="l3-leaf">Суудлын зохион байгуулалт</div>
+                <div class="l3-leaf">Байрны схем</div>
+                <div class="l3-leaf">Үйл ажиллагааны тайлан</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Заах арга нэгдэл -->
+    <div class="branch c-blue" style="animation-delay:0.1s">
+      <div class="l1-card" onclick="toggle(this)">
+        <div class="l1-header">
+          <span class="l1-icon">🤝</span>
+          <div>
+            <div class="l1-title">Заах арга нэгдэл</div>
+            <div class="l1-sub">Багш нарын хамтын ажил</div>
+          </div>
+          <div class="l1-toggle">+</div>
+        </div>
+        <div class="l1-body">
+          <div class="l2-list">
+            <div class="l2-item" onclick="toggleL2(event,this)">
+              <div class="l2-header-row">
+                <div>
+                  <div class="l2-title">Хичээлийн материал</div>
+                  <div class="l2-sub">Лекц, хэрэглэгдэхүүн</div>
+                </div>
+                <span class="l2-arrow">›</span>
+              </div>
+              <div class="l3-list">
+                <div class="l3-leaf">Лекцийн слайд (.pptx)</div>
+                <div class="l3-leaf">Ажлын хуудас</div>
+                <div class="l3-leaf">Видео холбоос</div>
+                <div class="l3-leaf">Нэмэлт унших материал</div>
+              </div>
+            </div>
+            <div class="l2-item" onclick="toggleL2(event,this)">
+              <div class="l2-header-row">
+                <div>
+                  <div class="l2-title">Нээлттэй хичээл</div>
+                  <div class="l2-sub">Бэлтгэл, дүгнэлт</div>
+                </div>
+                <span class="l2-arrow">›</span>
+              </div>
+              <div class="l3-list">
+                <div class="l3-leaf">Хичээлийн төлөвлөгөө</div>
+                <div class="l3-leaf">Ажиглалтын хуудас</div>
+                <div class="l3-leaf">Дүгнэлтийн тайлан</div>
+                <div class="l3-leaf">Фото / видео</div>
+              </div>
+            </div>
+            <div class="l2-item" onclick="toggleL2(event,this)">
+              <div class="l2-header-row">
+                <div>
+                  <div class="l2-title">Арга зүйн хуваалцалт</div>
+                  <div class="l2-sub">Судалгаа, туршлага</div>
+                </div>
+                <span class="l2-arrow">›</span>
+              </div>
+              <div class="l3-list">
+                <div class="l3-leaf">Арга зүйн нийтлэл</div>
+                <div class="l3-leaf">Сургалтын тайлан</div>
+                <div class="l3-leaf">Хамтарсан хичээл</div>
+                <div class="l3-leaf">Benchmark материал</div>
+              </div>
+            </div>
+            <div class="l2-item" onclick="toggleL2(event,this)">
+              <div class="l2-header-row">
+                <div>
+                  <div class="l2-title">Олимпиадын бэлтгэл</div>
+                  <div class="l2-sub">Даалгавар, шийдэл</div>
+                </div>
+                <span class="l2-arrow">›</span>
+              </div>
+              <div class="l3-list">
+                <div class="l3-leaf">Сонгон шалгаруулалт</div>
+                <div class="l3-leaf">Даалгаварын сан</div>
+                <div class="l3-leaf">Шийдлийн хуудас</div>
+                <div class="l3-leaf">Суралцагчдын амжилт</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Төлөвлөгөө -->
+    <div class="branch c-amber" style="animation-delay:0.15s">
+      <div class="l1-card" onclick="toggle(this)">
+        <div class="l1-header">
+          <span class="l1-icon">📅</span>
+          <div>
+            <div class="l1-title">Төлөвлөгөө</div>
+            <div class="l1-sub">Жилийн болон хичээлийн</div>
+          </div>
+          <div class="l1-toggle">+</div>
+        </div>
+        <div class="l1-body">
+          <div class="l2-list">
+            <div class="l2-item" onclick="toggleL2(event,this)">
+              <div class="l2-header-row">
+                <div>
+                  <div class="l2-title">Жилийн төлөвлөгөө</div>
+                  <div class="l2-sub">Сургалтын хөтөлбөр</div>
+                </div>
+                <span class="l2-arrow">›</span>
+              </div>
+              <div class="l3-list">
+                <div class="l3-leaf">Жилийн сургалтын төлөвлөгөө</div>
+                <div class="l3-leaf">Агуулгын хуваарь</div>
+                <div class="l3-leaf">Үр дүнгийн шалгуур</div>
+                <div class="l3-leaf">Хөтөлбөрийн нийцэл</div>
+              </div>
+            </div>
+            <div class="l2-item" onclick="toggleL2(event,this)">
+              <div class="l2-header-row">
+                <div>
+                  <div class="l2-title">Улирлын төлөвлөгөө</div>
+                  <div class="l2-sub">Сэдэв, цагийн хуваарь</div>
+                </div>
+                <span class="l2-arrow">›</span>
+              </div>
+              <div class="l3-list">
+                <div class="l3-leaf">Улирал 1–4 төлөвлөгөө</div>
+                <div class="l3-leaf">Сэдвийн хуваарь</div>
+                <div class="l3-leaf">Нэгж хичээлийн хугацаа</div>
+                <div class="l3-leaf">Үнэлгээний цонх</div>
+              </div>
+            </div>
+            <div class="l2-item" onclick="toggleL2(event,this)">
+              <div class="l2-header-row">
+                <div>
+                  <div class="l2-title">Хичээлийн төлөвлөгөө</div>
+                  <div class="l2-sub">Цаг бүрийн бэлтгэл</div>
+                </div>
+                <span class="l2-arrow">›</span>
+              </div>
+              <div class="l3-list">
+                <div class="l3-leaf">Зорилго, зорилт</div>
+                <div class="l3-leaf">Арга зүй</div>
+                <div class="l3-leaf">Хэрэглэгдэхүүн</div>
+                <div class="l3-leaf">Үнэлгээний арга</div>
+              </div>
+            </div>
+            <div class="l2-item" onclick="toggleL2(event,this)">
+              <div class="l2-header-row">
+                <div>
+                  <div class="l2-title">7 хоногийн төлөвлөгөө</div>
+                  <div class="l2-sub">Богино хугацааны бэлтгэл</div>
+                </div>
+                <span class="l2-arrow">›</span>
+              </div>
+              <div class="l3-list">
+                <div class="l3-leaf">7 хоногийн хуваарь</div>
+                <div class="l3-leaf">Даалгаварын жагсаалт</div>
+                <div class="l3-leaf">Тэмдэглэл</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. ROOT placeholder col -->
+    <div class="branch" style="animation-delay:0s; pointer-events:none; visibility:hidden"></div>
+
+    <!-- 5. Үнэлгээ -->
+    <div class="branch c-coral" style="animation-delay:0.2s">
+      <div class="l1-card" onclick="toggle(this)">
+        <div class="l1-header">
+          <span class="l1-icon">📝</span>
+          <div>
+            <div class="l1-title">Үнэлгээ & Шалгалт</div>
+            <div class="l1-sub">Даалгавар, тест, оноо</div>
+          </div>
+          <div class="l1-toggle">+</div>
+        </div>
+        <div class="l1-body">
+          <div class="l2-list">
+            <div class="l2-item" onclick="toggleL2(event,this)">
+              <div class="l2-header-row">
+                <div>
+                  <div class="l2-title">Шалгалтын даалгавар</div>
+                  <div class="l2-sub">Улирал, жилийн</div>
+                </div>
+                <span class="l2-arrow">›</span>
+              </div>
+              <div class="l3-list">
+                <div class="l3-leaf">Бичгийн шалгалт</div>
+                <div class="l3-leaf">Тест, сорил</div>
+                <div class="l3-leaf">Практик даалгавар</div>
+                <div class="l3-leaf">Хариултын түлхүүр</div>
+              </div>
+            </div>
+            <div class="l2-item" onclick="toggleL2(event,this)">
+              <div class="l2-header-row">
+                <div>
+                  <div class="l2-title">Гэрийн даалгавар</div>
+                  <div class="l2-sub">7 хоног бүрийн</div>
+                </div>
+                <span class="l2-arrow">›</span>
+              </div>
+              <div class="l3-list">
+                <div class="l3-leaf">Даалгаварын жагсаалт</div>
+                <div class="l3-leaf">Шалгалтын хуудас</div>
+                <div class="l3-leaf">Буцаах тэмдэглэл</div>
+              </div>
+            </div>
+            <div class="l2-item" onclick="toggleL2(event,this)">
+              <div class="l2-header-row">
+                <div>
+                  <div class="l2-title">Оноо & Рубрик</div>
+                  <div class="l2-sub">Үнэлгээний шалгуур</div>
+                </div>
+                <span class="l2-arrow">›</span>
+              </div>
+              <div class="l3-list">
+                <div class="l3-leaf">Рубрикийн загвар</div>
+                <div class="l3-leaf">Оноолтын журнал</div>
+                <div class="l3-leaf">Дүнгийн нэгтгэл</div>
+              </div>
+            </div>
+            <div class="l2-item" onclick="toggleL2(event,this)">
+              <div class="l2-header-row">
+                <div>
+                  <div class="l2-title">Оношилгоо</div>
+                  <div class="l2-sub">Мэдлэгийн түвшин</div>
+                </div>
+                <span class="l2-arrow">›</span>
+              </div>
+              <div class="l3-list">
+                <div class="l3-leaf">Оношилгооны тест</div>
+                <div class="l3-leaf">Дүн шинжилгээ</div>
+                <div class="l3-leaf">Нөхөн сургалт</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6. Мэргэжлийн хөгжил -->
+    <div class="branch c-purple" style="animation-delay:0.25s">
+      <div class="l1-card" onclick="toggle(this)">
+        <div class="l1-header">
+          <span class="l1-icon">🎓</span>
+          <div>
+            <div class="l1-title">Мэргэжлийн хөгжил</div>
+            <div class="l1-sub">Сургалт, гэрчилгээ</div>
+          </div>
+          <div class="l1-toggle">+</div>
+        </div>
+        <div class="l1-body">
+          <div class="l2-list">
+            <div class="l2-item" onclick="toggleL2(event,this)">
+              <div class="l2-header-row">
+                <div>
+                  <div class="l2-title">Сургалт & Семинар</div>
+                  <div class="l2-sub">Оролцсон сургалтууд</div>
+                </div>
+                <span class="l2-arrow">›</span>
+              </div>
+              <div class="l3-list">
+                <div class="l3-leaf">Сургалтын гэрчилгээ (.pdf)</div>
+                <div class="l3-leaf">Тэмдэглэл, материал</div>
+                <div class="l3-leaf">Хэрэглэсэн аргаа</div>
+                <div class="l3-leaf">Тайлан</div>
+              </div>
+            </div>
+            <div class="l2-item" onclick="toggleL2(event,this)">
+              <div class="l2-header-row">
+                <div>
+                  <div class="l2-title">Судалгаа & Нийтлэл</div>
+                  <div class="l2-sub">Арга зүйн судалгаа</div>
+                </div>
+                <span class="l2-arrow">›</span>
+              </div>
+              <div class="l3-list">
+                <div class="l3-leaf">Судалгааны ажил</div>
+                <div class="l3-leaf">Нийтлэгдсэн зүйлс</div>
+                <div class="l3-leaf">Хурлын илтгэл</div>
+              </div>
+            </div>
+            <div class="l2-item" onclick="toggleL2(event,this)">
+              <div class="l2-header-row">
+                <div>
+                  <div class="l2-title">Багшийн үнэлгээ</div>
+                  <div class="l2-sub">Дотоод, гадаад</div>
+                </div>
+                <span class="l2-arrow">›</span>
+              </div>
+              <div class="l3-list">
+                <div class="l3-leaf">Өөрийн үнэлгээ</div>
+                <div class="l3-leaf">Удирдлагын үнэлгээ</div>
+                <div class="l3-leaf">Хөгжлийн төлөвлөгөө</div>
+                <div class="l3-leaf">Ахиц дэвшлийн тэмдэглэл</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 7. Дадлагын тайлан -->
+    <div class="branch c-pink" style="animation-delay:0.3s">
+      <div class="l1-card" onclick="toggle(this)">
+        <div class="l1-header">
+          <span class="l1-icon">📋</span>
+          <div>
+            <div class="l1-title">Дадлагын тайлан</div>
+            <div class="l1-sub">Ажиглалт, дүгнэлт</div>
+          </div>
+          <div class="l1-toggle">+</div>
+        </div>
+        <div class="l1-body">
+          <div class="l2-list">
+            <div class="l2-item" onclick="toggleL2(event,this)">
+              <div class="l2-header-row">
+                <div>
+                  <div class="l2-title">Ажиглалтын тэмдэглэл</div>
+                  <div class="l2-sub">Хичээл тус бүр</div>
+                </div>
+                <span class="l2-arrow">›</span>
+              </div>
+              <div class="l3-list">
+                <div class="l3-leaf">Хичээлийн ажиглалт</div>
+                <div class="l3-leaf">Сурагчдын хариу үйлдэл</div>
+                <div class="l3-leaf">Асуудал, шийдэл</div>
+                <div class="l3-leaf">Сайн туршлага</div>
+              </div>
+            </div>
+            <div class="l2-item" onclick="toggleL2(event,this)">
+              <div class="l2-header-row">
+                <div>
+                  <div class="l2-title">Ментор багшийн үнэлгээ</div>
+                  <div class="l2-sub">Санал, зөвлөмж</div>
+                </div>
+                <span class="l2-arrow">›</span>
+              </div>
+              <div class="l3-list">
+                <div class="l3-leaf">Үнэлгээний хуудас</div>
+                <div class="l3-leaf">Зөвлөлдсөний тэмдэглэл</div>
+                <div class="l3-leaf">Сайжруулах чиглэл</div>
+              </div>
+            </div>
+            <div class="l2-item" onclick="toggleL2(event,this)">
+              <div class="l2-header-row">
+                <div>
+                  <div class="l2-title">Эцсийн тайлан</div>
+                  <div class="l2-sub">Дүгнэлт, хавсралт</div>
+                </div>
+                <span class="l2-arrow">›</span>
+              </div>
+              <div class="l3-list">
+                <div class="l3-leaf">Тайлангийн загвар (.docx)</div>
+                <div class="l3-leaf">Фото нотлох баримт</div>
+                <div class="l3-leaf">Хавсралт материал</div>
+                <div class="l3-leaf">Бүтээлийн жагсаалт</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 8. Сургуулийн бичиг -->
+    <div class="branch c-green" style="animation-delay:0.35s">
+      <div class="l1-card" onclick="toggle(this)">
+        <div class="l1-header">
+          <span class="l1-icon">🏛️</span>
+          <div>
+            <div class="l1-title">Сургуулийн бичиг</div>
+            <div class="l1-sub">Дүрэм, тушаал, мэдэгдэл</div>
+          </div>
+          <div class="l1-toggle">+</div>
+        </div>
+        <div class="l1-body">
+          <div class="l2-list">
+            <div class="l2-item" onclick="toggleL2(event,this)">
+              <div class="l2-header-row">
+                <div>
+                  <div class="l2-title">Сургуулийн дүрэм</div>
+                  <div class="l2-sub">Журам, заавар</div>
+                </div>
+                <span class="l2-arrow">›</span>
+              </div>
+              <div class="l3-list">
+                <div class="l3-leaf">Ерөнхий дүрэм</div>
+                <div class="l3-leaf">Сахилгын журнал</div>
+                <div class="l3-leaf">Анги удирдагчийн үүрэг</div>
+              </div>
+            </div>
+            <div class="l2-item" onclick="toggleL2(event,this)">
+              <div class="l2-header-row">
+                <div>
+                  <div class="l2-title">Захиргааны бичиг</div>
+                  <div class="l2-sub">Тушаал, мэдэгдэл</div>
+                </div>
+                <span class="l2-arrow">›</span>
+              </div>
+              <div class="l3-list">
+                <div class="l3-leaf">Захирлын тушаал</div>
+                <div class="l3-leaf">Мэдэгдэл, зарлал</div>
+                <div class="l3-leaf">Ажлын хуваарь</div>
+              </div>
+            </div>
+            <div class="l2-item" onclick="toggleL2(event,this)">
+              <div class="l2-header-row">
+                <div>
+                  <div class="l2-title">Хамтын ажиллагаа</div>
+                  <div class="l2-sub">Бусад байгууллага</div>
+                </div>
+                <span class="l2-arrow">›</span>
+              </div>
+              <div class="l3-list">
+                <div class="l3-leaf">Гэрээ, хэлцэл</div>
+                <div class="l3-leaf">Нийтийн арга хэмжээ</div>
+                <div class="l3-leaf">Оролцоонт үйл ажиллагаа</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /branches -->
+
+  <div class="bottom-note">
+    Нийт 7 үндсэн хавтас · 27 дэд хавтас · 90+ файл
+  </div>
+</main>
+
+<script>
+function toggle(card) {
+  card.classList.toggle('open');
+}
+function toggleL2(e, item) {
+  e.stopPropagation();
+  // close siblings
+  item.parentNode.querySelectorAll('.l2-item').forEach(s => {
+    if (s !== item) s.classList.remove('open');
+  });
+  item.classList.toggle('open');
+}
+</script>
+</body>
+</html>
